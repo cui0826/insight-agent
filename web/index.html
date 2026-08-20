@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Insight Agent</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231769e0%27/%3E%3Cpath d=%27M9 10h14v9H15l-5 4v-4H9z%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/styles.css?v=20260814-final" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M7 9.5A4.5 4.5 0 0 1 11.5 5h9A4.5 4.5 0 0 1 25 9.5v8a4.5 4.5 0 0 1-4.5 4.5H16l-5.7 4.1c-.7.5-1.7 0-1.7-.9V22A4.5 4.5 0 0 1 7 18.5v-9Z"/><path d="M12 12h8M12 16h5"/></svg>
+        </div>
+        <div><strong>Insight Agent</strong><span>电商经营洞察智能体</span></div>
+      </div>
+
+      <button class="new-chat" id="newChatButton" type="button">
+        <span aria-hidden="true">＋</span> 新建对话
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <div class="sidebar-section-title"><span>最近会话</span><button id="clearHistoryButton" class="icon-button subtle" type="button" title="清理无效历史">清理</button></div>
+      <nav class="history-list" id="historyList" aria-label="历史会话"></nav>
+
+      <div class="sidebar-footer">
+        <div class="service-state"><span class="state-dot" id="serviceDot"></span><div><strong id="serviceLabel">正在连接服务</strong><span id="serviceHint">检查本地服务状态</span></div></div>
+        <button class="footer-link" id="openDocsButton" type="button">开发接口 <span>↗</span></button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenuButton" aria-label="打开会话列表" type="button">☰</button>
+        <div class="conversation-heading">
+          <div class="heading-row"><h1 id="conversationTitle">新建研究任务</h1><span class="status-badge ready" id="taskStatus">就绪</span></div>
+          <p id="conversationSubtitle">输入问题，智能体会搜索、分析并整理结果</p>
+        </div>
+        <div class="top-actions">
+          <button class="inspector-toggle" id="inspectorToggleButton" type="button" aria-label="打开数据分析" title="数据分析">▦<span>数据分析</span></button>
+          <button class="ghost-button" id="retryButton" type="button" disabled>重新生成</button>
+          <button class="ghost-button danger" id="stopButton" type="button" disabled>停止任务</button>
+        </div>
+      </header>
+
+      <section class="chat-panel" id="chatPanel">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M24 5 8 13v11c0 9.6 6.8 16.7 16 19 9.2-2.3 16-9.4 16-19V13L24 5Z"/><path d="m17 24 4.5 4.5L31.5 18"/></svg>
+          </div>
+          <span class="eyebrow">AI RESEARCH ASSISTANT</span>
+          <h2>把复杂问题，交给智能体处理</h2>
+          <p>支持联网检索、文件分析、知识整理，并可直接生成 Markdown 或 PDF 报告。</p>
+          <div class="workflow-steps" aria-label="使用流程">
+            <div><b>01</b><span>提出问题</span></div><i>→</i>
+            <div><b>02</b><span>智能体执行</span></div><i>→</i>
+            <div><b>03</b><span>查看答案或下载报告</span></div>
+          </div>
+          <div class="starter-grid">
+            <button class="starter-card" data-output="markdown" data-prompt="分析 2026 年人工智能 Agent 的发展趋势，并给出企业落地建议。" type="button"><span>趋势研究</span><strong>分析行业变化与机会</strong><small>联网检索 · 多源整理</small></button>
+            <button class="starter-card" data-prompt="请帮我分析上传文件中的核心观点、关键数据和潜在风险。" type="button"><span>文件分析</span><strong>提取重点与风险</strong><small>文档读取 · 结构化总结</small></button>
+            <button class="starter-card" data-output="markdown" data-prompt="对比主流 AI Agent 框架的能力、成本、适用场景，并给出选型建议。" type="button"><span>方案对比</span><strong>形成清晰决策依据</strong><small>横向对比 · 结论建议</small></button>
+            <button class="starter-card" data-prompt="请分析我上传的订单 CSV 或 Excel，说明订单规模、销售金额、客单价、退款情况、月度趋势、商品排行和需要关注的异常。" type="button"><span>订单分析</span><strong>看懂经营数据与趋势</strong><small>自动识别字段 · 核心指标</small></button>
+          </div>
+        </div>
+        <div class="message-list" id="messageList" aria-live="polite"></div>
+      </section>
+
+      <section class="composer-wrap">
+        <div class="composer-label"><strong>从这里开始</strong><span>输入问题，或点击上方示例 · Enter 发送</span></div>
+        <div class="attachment-list" id="attachmentList"></div>
+        <form class="composer" id="composerForm">
+          <textarea id="queryInput" rows="1" placeholder="输入你想研究的问题，Shift + Enter 换行…" aria-label="任务内容"></textarea>
+          <div class="composer-toolbar">
+            <div class="toolbar-left">
+              <input id="fileInput" type="file" multiple hidden />
+              <button class="tool-button" id="attachButton" type="button" title="上传文件"><span>＋</span> 添加文件</button>
+              <label class="format-select"><span>输出</span><select id="outputFormat"><option value="answer">直接回答</option><option value="markdown">Markdown 报告</option><option value="pdf">PDF 报告</option></select></label>
+            </div>
+            <div class="send-group"><span class="shortcut-hint">Enter 发送</span><button class="send-button" id="sendButton" type="submit" aria-label="发送任务"><svg viewBox="0 0 24 24"><path d="m5 12 14-7-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button></div>
+          </div>
+        </form>
+        <p class="composer-note">AI 可能出错，重要结论请结合来源复核。</p>
+      </section>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="任务数据分析">
+      <div class="inspector-header"><div><span class="eyebrow">LIVE ACTIVITY</span><h2>任务进度</h2></div><span class="connection-pill" id="socketState"><i></i>未连接</span></div>
+
+      <section class="progress-card">
+        <div class="progress-head"><div><span id="progressLabel">等待任务</span><strong id="progressPercent">0%</strong></div><div class="progress-track"><span id="progressBar"></span></div></div>
+        <div class="current-step"><span class="step-icon" id="stepIcon">✓</span><div><small>当前步骤</small><strong id="currentStep">可以开始新的研究</strong></div></div>
+      </section>
+
+      <section class="inspector-section">
+        <div class="section-heading"><h3>执行记录</h3><span id="eventCount">0 条</span></div>
+        <div class="timeline" id="timeline"><div class="timeline-empty">任务开始后，这里会实时显示搜索、分析和生成过程。</div></div>
+      </section>
+
+      <section class="inspector-section data-section">
+        <div class="section-heading"><h3>数据概览</h3><span id="dataProfileCount">0 个文件</span></div>
+        <div class="analysis-date-panel" aria-label="自定义分析日期范围">
+          <div class="analysis-date-fields">
+            <label><span>开始日期</span><input type="date" id="analysisDateFrom" /></label>
+            <label><span>结束日期</span><input type="date" id="analysisDateTo" /></label>
+          </div>
+          <div class="analysis-date-actions">
+            <button type="button" id="applyAnalysisDateRange">应用日期</button>
+            <button type="button" id="clearAnalysisDateRange">清除</button>
+          </div>
+        </div>
+        <div class="analysis-settings-shell">
+          <button class="analysis-settings-toggle" type="button" id="analysisSettingsToggle" aria-expanded="false"><span>分析口径</span><i>设置</i></button>
+          <div class="analysis-settings-panel" id="analysisSettingsPanel" hidden>
+            <label class="analysis-setting-wide"><span>重复数据处理</span><select id="analysisDedupStrategy"><option value="exact">移除完全重复行</option><option value="order_id">按订单号去重</option><option value="store_order_id">按店铺和订单号去重</option><option value="none">不去重</option></select></label>
+            <div class="analysis-setting-grid">
+              <label><span>退款提醒 %</span><input type="number" id="refundWarningThreshold" min="0" max="100" step="1" value="10" /></label>
+              <label><span>退款严重 %</span><input type="number" id="refundCriticalThreshold" min="0" max="100" step="1" value="20" /></label>
+              <label><span>店铺差异 %</span><input type="number" id="storeGapThreshold" min="1" max="100" step="1" value="25" /></label>
+            </div>
+            <div class="analysis-settings-actions"><button type="button" id="saveAnalysisSettings">保存设置</button><button type="button" id="resetAnalysisSettings">恢复默认</button></div>
+          </div>
+        </div>        <div class="data-profile-list" id="dataProfileList"><div class="data-empty"><span>▦</span><p>上传订单 CSV 或 Excel 后，这里会自动显示经营指标</p></div></div>
+      </section>
+
+      <section class="inspector-section sources-section">
+        <div class="section-heading"><h3>研究来源</h3><span id="sourceCount">0 条</span></div>
+        <div class="source-list" id="sourceList"><div class="sources-empty"><span>◌</span><p>联网检索后，真实来源会出现在这里</p></div></div>
+      </section>
+
+      <section class="inspector-section files-section">
+        <div class="section-heading"><h3>生成文件</h3><button id="refreshFilesButton" type="button">刷新</button></div>
+        <div class="file-list" id="fileList"><div class="files-empty"><span>⌁</span><p>生成的报告会出现在这里</p></div></div>
+      </section>
+    </aside>
+  </div>
+  <div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <script src="/assets/app.js?v=20260814-final" defer></script>
+</body>
+</html>
+
+
+
+
+
